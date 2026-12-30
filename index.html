@@ -4,45 +4,105 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LeetCode Playground</title>
+<script>
+(function () {
+  var t = "dark";
+  try { t = localStorage.getItem("lc-playground-theme") || "dark"; } catch (e) {}
+  document.documentElement.dataset.theme = t;
+})();
+</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <style>
+  :root {
+    --bg: #1e1e1e;
+    --panel: #252526;
+    --border: #333333;
+    --fg: #dddddd;
+    --input-bg: #1b1b1b;
+    --input-border: #3a3d41;
+    --muted: #999999;
+    --btn-secondary: #3a3d41;
+    --btn-secondary-hover: #4a4e54;
+    --status-bg: #3a3d41;
+    --pass-bg: #16351b;
+    --fail-bg: #3d1a1a;
+    --info-bg: #2a2d31;
+    --gutter-bg: #252526;
+    --linenumber: #6e7681;
+    --cursor: #aeafad;
+    --selection: #264f78;
+    --cm-fg: #d4d4d4;
+    --cm-keyword: #569cd6;
+    --cm-def: #dcdcaa;
+    --cm-string: #ce9178;
+    --cm-number: #b5cea8;
+    --cm-comment: #6a9955;
+    --cm-variable: #9cdcfe;
+    --cm-builtin: #4ec9b0;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #ffffff;
+    --panel: #f3f3f3;
+    --border: #d4d4d4;
+    --fg: #1f1f1f;
+    --input-bg: #ffffff;
+    --input-border: #c8c8c8;
+    --muted: #666666;
+    --btn-secondary: #e0e0e0;
+    --btn-secondary-hover: #d0d0d0;
+    --status-bg: #e0e0e0;
+    --pass-bg: #e3f5e5;
+    --fail-bg: #fbe5e5;
+    --info-bg: #eef1f5;
+    --gutter-bg: #f3f3f3;
+    --linenumber: #999999;
+    --cursor: #333333;
+    --selection: #add6ff;
+    --cm-fg: #1f1f1f;
+    --cm-keyword: #0000ff;
+    --cm-def: #795e26;
+    --cm-string: #a31515;
+    --cm-number: #098658;
+    --cm-comment: #008000;
+    --cm-variable: #001080;
+    --cm-builtin: #267f99;
+    color-scheme: light;
+  }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; height: 100%; }
-  body { background: #1e1e1e; color: #ddd; font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
-  header { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #252526; border-bottom: 1px solid #333; flex-shrink: 0; flex-wrap: wrap; }
+  body { background: var(--bg); color: var(--fg); font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--panel); border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; }
   #title { font-size: 13px; font-weight: 600; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .btn { background: #0e639c; color: #fff; border: none; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; flex-shrink: 0; }
   .btn:hover { background: #1177bb; }
   .btn:disabled { background: #444; color: #888; cursor: not-allowed; }
-  .btn.secondary { background: #3a3d41; }
-  .btn.secondary:hover { background: #4a4e54; }
-  #status { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #3a3d41; flex-shrink: 0; }
-  #status.ok { background: #2e7d32; }
-  #status.err { background: #c62828; }
-  #editor-wrap { flex: 0 0 40%; min-height: 150px; position: relative; border-bottom: 1px solid #333; overflow: hidden; }
-  .CodeMirror { height: 100%; font-size: 13px; font-family: Consolas, "Cascadia Mono", monospace; background: #1e1e1e; color: #d4d4d4; }
-  .CodeMirror-gutters { background: #252526; border-right: 1px solid #333; }
-  .CodeMirror-linenumber { color: #6e7681; }
-  .CodeMirror-cursor { border-left: 1px solid #aeafad; }
-  .CodeMirror-selected { background: #264f78 !important; }
-  .cm-keyword { color: #569cd6; }
-  .cm-def { color: #dcdcaa; }
-  .cm-string { color: #ce9178; }
-  .cm-number { color: #b5cea8; }
-  .cm-comment { color: #6a9955; }
-  .cm-variable { color: #9cdcfe; }
-  .cm-builtin { color: #4ec9b0; }
-  #tests-wrap { flex-shrink: 0; padding: 6px 10px 8px; border-bottom: 1px solid #333; }
-  #tests-wrap label { font-size: 11px; color: #999; display: block; margin-bottom: 4px; }
-  #tests { width: 100%; height: 76px; resize: vertical; background: #1b1b1b; color: #ddd; border: 1px solid #3a3d41; border-radius: 4px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; padding: 6px; }
+  .btn.secondary { background: var(--btn-secondary); color: var(--fg); }
+  .btn.secondary:hover { background: var(--btn-secondary-hover); }
+  #status { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--status-bg); color: var(--fg); flex-shrink: 0; }
+  #status.ok { background: #2e7d32; color: #fff; }
+  #status.err { background: #c62828; color: #fff; }
+  #editor-wrap { flex: 0 0 40%; min-height: 150px; position: relative; border-bottom: 1px solid var(--border); overflow: hidden; }
+  .CodeMirror { height: 100%; font-size: 13px; font-family: Consolas, "Cascadia Mono", monospace; background: var(--bg); color: var(--cm-fg); }
+  .CodeMirror-gutters { background: var(--gutter-bg); border-right: 1px solid var(--border); }
+  .CodeMirror-linenumber { color: var(--linenumber); }
+  .CodeMirror-cursor { border-left: 1px solid var(--cursor); }
+  .CodeMirror-selected { background: var(--selection) !important; }
+  .CodeMirror .cm-keyword { color: var(--cm-keyword); }
+  .CodeMirror .cm-def { color: var(--cm-def); }
+  .CodeMirror .cm-string { color: var(--cm-string); }
+  .CodeMirror .cm-number { color: var(--cm-number); }
+  .CodeMirror .cm-comment { color: var(--cm-comment); }
+  .CodeMirror .cm-variable { color: var(--cm-variable); }
+  .CodeMirror .cm-builtin { color: var(--cm-builtin); }
+  #tests-wrap { flex-shrink: 0; padding: 6px 10px 8px; border-bottom: 1px solid var(--border); }
+  #tests-wrap label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
+  #tests { width: 100%; height: 76px; resize: vertical; background: var(--input-bg); color: var(--fg); border: 1px solid var(--input-border); border-radius: 4px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; padding: 6px; }
   #output { flex: 1 1 auto; overflow: auto; padding: 8px 10px; font-size: 12.5px; font-family: Consolas, "Cascadia Mono", monospace; }
   .case { padding: 4px 6px; border-radius: 4px; margin-bottom: 4px; white-space: pre-wrap; word-break: break-all; }
-  .case.pass { background: #16351b; }
-  .case.fail { background: #3d1a1a; }
-  .case.info { background: #2a2d31; }
-  .case.pass .tag { color: #66bb6a; }
-  .case.fail .tag { color: #ef5350; }
-  .case.info .tag { color: #90caf9; }
+  .case.pass { background: var(--pass-bg); }
+  .case.fail { background: var(--fail-bg); }
+  .case.info { background: var(--info-bg); }
 </style>
 </head>
 <body>
@@ -52,6 +112,7 @@
   <button class="btn" id="run" disabled title="Ctrl+Enter">▶ 运行测试</button>
   <button class="btn secondary" id="copy">复制代码</button>
   <button class="btn secondary" id="reset" title="恢复当前题目的默认模板和用例">重置</button>
+  <button class="btn secondary" id="theme" title="切换深色/浅色主题">☀ 浅色</button>
 </header>
 <div id="editor-wrap"><textarea id="editor"></textarea></div>
 <div id="tests-wrap">
@@ -124,6 +185,7 @@
   var runBtn = document.getElementById("run");
   var copyBtn = document.getElementById("copy");
   var resetBtn = document.getElementById("reset");
+  var themeBtn = document.getElementById("theme");
   var testsEl = document.getElementById("tests");
   var outputEl = document.getElementById("output");
 
@@ -147,6 +209,16 @@
   }
 
   function clearOutput() { outputEl.innerHTML = ""; }
+
+  function currentTheme() {
+    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    themeBtn.textContent = theme === "dark" ? "☀ 浅色" : "🌙 深色";
+    try { localStorage.setItem("lc-playground-theme", theme); } catch (e) {}
+  }
 
   function saveState() {
     try {
@@ -236,6 +308,11 @@
   }
 
   async function boot() {
+    applyTheme(currentTheme());
+    themeBtn.addEventListener("click", function () {
+      applyTheme(currentTheme() === "dark" ? "light" : "dark");
+    });
+
     cm = CodeMirror.fromTextArea(document.getElementById("editor"), {
       mode: "python",
       lineNumbers: true,
