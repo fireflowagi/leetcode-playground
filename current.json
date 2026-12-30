@@ -1,0 +1,6 @@
+{
+    "title":  "3. Longest Substring Without Repeating Characters",
+    "code":  "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -\u003e int:\n        # 在这里写代码\n        pass",
+    "tests":  "[\"abcabcbb\", 3]\n[\"bbbbb\", 1]\n[\"pwwkew\", 3]\n[\"\", 0]\n[\" \", 1]\n[\"abba\", 2]\n[\"dvdf\", 3]\n[\"tmmzuxt\", 5]",
+    "method":  "lengthOfLongestSubstring"
+}
