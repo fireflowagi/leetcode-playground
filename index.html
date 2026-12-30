@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeetCode Playground</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body { background: #1e1e1e; color: #ddd; font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #252526; border-bottom: 1px solid #333; flex-shrink: 0; flex-wrap: wrap; }
+  #title { font-size: 13px; font-weight: 600; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn { background: #0e639c; color: #fff; border: none; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; flex-shrink: 0; }
+  .btn:hover { background: #1177bb; }
+  .btn:disabled { background: #444; color: #888; cursor: not-allowed; }
+  .btn.secondary { background: #3a3d41; }
+  .btn.secondary:hover { background: #4a4e54; }
+  #status { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #3a3d41; flex-shrink: 0; }
+  #status.ok { background: #2e7d32; }
+  #status.err { background: #c62828; }
+  #editor-wrap { flex: 0 0 40%; min-height: 150px; position: relative; border-bottom: 1px solid #333; overflow: hidden; }
+  .CodeMirror { height: 100%; font-size: 13px; font-family: Consolas, "Cascadia Mono", monospace; background: #1e1e1e; color: #d4d4d4; }
+  .CodeMirror-gutters { background: #252526; border-right: 1px solid #333; }
+  .CodeMirror-linenumber { color: #6e7681; }
+  .CodeMirror-cursor { border-left: 1px solid #aeafad; }
+  .CodeMirror-selected { background: #264f78 !important; }
+  .cm-keyword { color: #569cd6; }
+  .cm-def { color: #dcdcaa; }
+  .cm-string { color: #ce9178; }
+  .cm-number { color: #b5cea8; }
+  .cm-comment { color: #6a9955; }
+  .cm-variable { color: #9cdcfe; }
+  .cm-builtin { color: #4ec9b0; }
+  #tests-wrap { flex-shrink: 0; padding: 6px 10px 8px; border-bottom: 1px solid #333; }
+  #tests-wrap label { font-size: 11px; color: #999; display: block; margin-bottom: 4px; }
+  #tests { width: 100%; height: 76px; resize: vertical; background: #1b1b1b; color: #ddd; border: 1px solid #3a3d41; border-radius: 4px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; padding: 6px; }
+  #output { flex: 1 1 auto; overflow: auto; padding: 8px 10px; font-size: 12.5px; font-family: Consolas, "Cascadia Mono", monospace; }
+  .case { padding: 4px 6px; border-radius: 4px; margin-bottom: 4px; white-space: pre-wrap; word-break: break-all; }
+  .case.pass { background: #16351b; }
+  .case.fail { background: #3d1a1a; }
+  .case.info { background: #2a2d31; }
+  .case.pass .tag { color: #66bb6a; }
+  .case.fail .tag { color: #ef5350; }
+  .case.info .tag { color: #90caf9; }
+</style>
+</head>
+<body>
+<header>
+  <span id="title">LeetCode Playground</span>
+  <span id="status">Pyodide 加载中…</span>
+  <button class="btn" id="run" disabled title="Ctrl+Enter">▶ 运行测试</button>
+  <button class="btn secondary" id="copy">复制代码</button>
+  <button class="btn secondary" id="reset" title="恢复当前题目的默认模板和用例">重置</button>
+</header>
+<div id="editor-wrap"><textarea id="editor"></textarea></div>
+<div id="tests-wrap">
+  <label>测试用例：每行一个 JSON 数组，最后一项是期望返回值（只写参数则仅显示返回值），如 ["abcabcbb", 3]</label>
+  <textarea id="tests" spellcheck="false"></textarea>
+</div>
+<div id="output"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>
+<script>
+(function () {
+  var FALLBACK_PROBLEM = {
+    title: "3. Longest Substring Without Repeating Characters",
+    method: "lengthOfLongestSubstring",
+    code: ["class Solution:", "    def lengthOfLongestSubstring(self, s: str) -> int:", "        # 在这里写代码", "        pass", ""].join("\n"),
+    tests: ['["abcabcbb", 3]', '["bbbbb", 1]', '["pwwkew", 3]', '["", 0]', '[" ", 1]', '["abba", 2]', '["dvdf", 3]', '["tmmzuxt", 5]'].join("\n")
+  };
+
+  var RUNNER = [
+    "import json, time, traceback",
+    "def __run_all():",
+    "    tests = json.loads(TESTS_JSON)",
+    "    out = {'results': [], 'error': None, 'method': None}",
+    "    ns = {}",
+    "    try:",
+    "        exec(USER_CODE, ns)",
+    "    except Exception:",
+    "        out['error'] = traceback.format_exc()",
+    "        return out",
+    "    Sol = ns.get('Solution')",
+    "    if Sol is None:",
+    "        out['error'] = '未找到 class Solution'",
+    "        return out",
+    "    for item in tests:",
+    "        if len(item) == 1:",
+    "            args, expected, has_exp = item, None, False",
+    "        else:",
+    "            args, expected, has_exp = item[:-1], item[-1], True",
+    "        try:",
+    "            sol = Sol()",
+    "            if out['method'] is None:",
+    "                names = [n for n in dir(sol) if not n.startswith('_') and callable(getattr(sol, n))]",
+    "                if not names:",
+    "                    out['error'] = 'Solution 中没有可调用的方法'",
+    "                    return out",
+    "                want = (METHOD_NAME or '').strip()",
+    "                if want:",
+    "                    if want not in names:",
+    "                        out['error'] = '未找到方法 ' + want + '（现有: ' + ', '.join(names) + '）'",
+    "                        return out",
+    "                    out['method'] = want",
+    "                else:",
+    "                    out['method'] = names[0]",
+    "            fn = getattr(sol, out['method'])",
+    "            t0 = time.perf_counter()",
+    "            actual = fn(*args)",
+    "            ms = (time.perf_counter() - t0) * 1000",
+    "            ok = (actual == expected) if has_exp else None",
+    "            out['results'].append({'args': args, 'has_exp': has_exp, 'expected': expected, 'actual': actual, 'ok': ok, 'ms': ms})",
+    "        except Exception:",
+    "            out['results'].append({'args': args, 'has_exp': has_exp, 'expected': expected, 'actual': None, 'ok': False, 'ms': 0, 'error': traceback.format_exc()})",
+    "    return out",
+    "__result = json.dumps(__run_all(), ensure_ascii=False, default=str)",
+    "__result"
+  ].join("\n");
+
+  var statusEl = document.getElementById("status");
+  var titleEl = document.getElementById("title");
+  var runBtn = document.getElementById("run");
+  var copyBtn = document.getElementById("copy");
+  var resetBtn = document.getElementById("reset");
+  var testsEl = document.getElementById("tests");
+  var outputEl = document.getElementById("output");
+
+  var cm = null;
+  var pyodide = null;
+  var problem = FALLBACK_PROBLEM;
+  var storageKey = "lc-playground:" + problem.title;
+  var saveTimer = null;
+
+  function setStatus(text, cls) {
+    statusEl.textContent = text;
+    statusEl.className = cls || "";
+  }
+
+  function show(text, cls) {
+    var div = document.createElement("div");
+    div.className = "case " + (cls || "info");
+    div.textContent = text;
+    outputEl.appendChild(div);
+    outputEl.scrollTop = outputEl.scrollHeight;
+  }
+
+  function clearOutput() { outputEl.innerHTML = ""; }
+
+  function saveState() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ code: cm.getValue(), tests: testsEl.value }));
+    } catch (e) {}
+  }
+
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 300);
+  }
+
+  function applyProblem() {
+    titleEl.textContent = problem.title;
+    document.title = problem.title + " · LeetCode Playground";
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch (e) { saved = null; }
+    cm.setValue(saved && typeof saved.code === "string" ? saved.code : problem.code);
+    testsEl.value = saved && typeof saved.tests === "string" ? saved.tests : problem.tests;
+    cm.clearHistory();
+  }
+
+  function parseTests() {
+    var tests = [];
+    var lines = testsEl.value.split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      try {
+        var t = JSON.parse(line);
+        if (!Array.isArray(t)) throw new Error("不是 JSON 数组");
+        tests.push(t);
+      } catch (e) {
+        throw new Error("第 " + (i + 1) + " 行用例解析失败：" + e.message + " → " + line);
+      }
+    }
+    return tests;
+  }
+
+  async function runTests() {
+    if (!pyodide) { show("Pyodide 还没加载好，请稍等…", "info"); return; }
+    runBtn.disabled = true;
+    try {
+      var tests;
+      try {
+        tests = parseTests();
+      } catch (e) {
+        clearOutput();
+        show(e.message, "fail");
+        return;
+      }
+      clearOutput();
+      pyodide.globals.set("USER_CODE", cm.getValue());
+      pyodide.globals.set("TESTS_JSON", JSON.stringify(tests));
+      pyodide.globals.set("METHOD_NAME", problem.method || "");
+      var resStr = await pyodide.runPythonAsync(RUNNER);
+      var res = JSON.parse(resStr);
+      if (res.error) {
+        show("代码执行出错:\n" + res.error, "fail");
+        return;
+      }
+      var passCount = 0;
+      res.results.forEach(function (r, idx) {
+        var argsText = JSON.stringify(r.args);
+        var msText = (r.ms < 0.01 ? "<0.01" : r.ms.toFixed(2)) + " ms";
+        if (r.error) {
+          show("#" + (idx + 1) + " ✗ 异常\n输入: " + argsText + "\n" + r.error, "fail");
+          return;
+        }
+        if (r.has_exp) {
+          if (r.ok) {
+            passCount++;
+            show("#" + (idx + 1) + " ✓ 通过  输入: " + argsText + " → " + JSON.stringify(r.actual) + "  (" + msText + ")", "pass");
+          } else {
+            show("#" + (idx + 1) + " ✗ 错误  输入: " + argsText + "\n    期望: " + JSON.stringify(r.expected) + "\n    实际: " + JSON.stringify(r.actual) + "  (" + msText + ")", "fail");
+          }
+        } else {
+          show("#" + (idx + 1) + " 输入: " + argsText + " → " + JSON.stringify(r.actual) + "  (" + msText + ")", "info");
+        }
+      });
+      show("完成：" + passCount + "/" + res.results.length + " 通过（方法: " + res.method + "）", passCount === res.results.length ? "pass" : "info");
+    } catch (e) {
+      show("运行失败: " + (e && e.message ? e.message : e), "fail");
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+
+  async function boot() {
+    cm = CodeMirror.fromTextArea(document.getElementById("editor"), {
+      mode: "python",
+      lineNumbers: true,
+      indentUnit: 4,
+      tabSize: 4,
+      indentWithTabs: false,
+      extraKeys: {
+        Tab: function (cm) { if (cm.somethingSelected()) cm.indentSelection("add"); else cm.replaceSelection("    ", "end", "+input"); },
+        "Ctrl-Enter": runTests,
+        "Cmd-Enter": runTests
+      }
+    });
+    cm.on("change", scheduleSave);
+    testsEl.addEventListener("input", scheduleSave);
+    runBtn.addEventListener("click", runTests);
+    copyBtn.addEventListener("click", function () {
+      var restore = function () { copyBtn.textContent = "已复制 ✓"; setTimeout(function () { copyBtn.textContent = "复制代码"; }, 1200); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cm.getValue()).then(restore, function () { show("复制失败，请手动全选复制", "fail"); });
+      } else {
+        show("复制失败，请手动全选复制", "fail");
+      }
+    });
+    resetBtn.addEventListener("click", function () {
+      try { localStorage.removeItem(storageKey); } catch (e) {}
+      applyProblem();
+      clearOutput();
+      show("已重置为当前题目的默认模板和用例", "info");
+    });
+
+    try {
+      var resp = await fetch("current.json?t=" + Date.now(), { cache: "no-store" });
+      if (resp.ok) {
+        var p = await resp.json();
+        if (p && typeof p.title === "string" && typeof p.code === "string" && typeof p.tests === "string") problem = p;
+      }
+    } catch (e) {}
+    storageKey = "lc-playground:" + problem.title;
+    applyProblem();
+
+    try {
+      pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/" });
+      setStatus("就绪", "ok");
+      runBtn.disabled = false;
+      show("Pyodide 就绪，点击「▶ 运行测试」或按 Ctrl+Enter 运行。", "info");
+    } catch (e) {
+      setStatus("Pyodide 加载失败", "err");
+      show("Pyodide 加载失败: " + (e && e.message ? e.message : e) + "\n请检查网络后刷新页面。", "fail");
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
