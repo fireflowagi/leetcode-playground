@@ -6,67 +6,182 @@
 <title>LeetCode Playground</title>
 <script>
 (function () {
-  var t = "dark";
-  try { t = localStorage.getItem("lc-playground-theme") || "dark"; } catch (e) {}
+  var t = "";
+  try { t = localStorage.getItem("lc-playground-theme") || ""; } catch (e) {}
+  if (t === "light") t = "github-light";
+  else if (t === "dark" || !t) t = "github-dark";
   document.documentElement.dataset.theme = t;
 })();
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <style>
-  :root {
-    --bg: #1e1e1e;
-    --panel: #252526;
-    --border: #333333;
-    --fg: #dddddd;
-    --input-bg: #1b1b1b;
-    --input-border: #3a3d41;
-    --muted: #999999;
-    --btn-secondary: #3a3d41;
-    --btn-secondary-hover: #4a4e54;
-    --status-bg: #3a3d41;
-    --pass-bg: #16351b;
-    --fail-bg: #3d1a1a;
-    --info-bg: #2a2d31;
-    --gutter-bg: #252526;
+  :root,
+  :root[data-theme="github-dark"] {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --fg: #e6edf3;
+    --input-bg: #0d1117;
+    --input-border: #30363d;
+    --muted: #8b949e;
+    --btn-secondary: #21262d;
+    --btn-secondary-hover: #30363d;
+    --status-bg: #21262d;
+    --pass-bg: #12261e;
+    --fail-bg: #3d1418;
+    --info-bg: #1c2128;
+    --gutter-bg: #161b22;
     --linenumber: #6e7681;
-    --cursor: #aeafad;
+    --cursor: #e6edf3;
     --selection: #264f78;
-    --cm-fg: #d4d4d4;
-    --cm-keyword: #569cd6;
-    --cm-def: #dcdcaa;
-    --cm-string: #ce9178;
-    --cm-number: #b5cea8;
-    --cm-comment: #6a9955;
-    --cm-variable: #9cdcfe;
-    --cm-builtin: #4ec9b0;
+    --cm-fg: #e6edf3;
+    --cm-keyword: #ff7b72;
+    --cm-def: #d2a8ff;
+    --cm-string: #a5d6ff;
+    --cm-number: #79c0ff;
+    --cm-comment: #8b949e;
+    --cm-variable: #ffa657;
+    --cm-builtin: #79c0ff;
     color-scheme: dark;
   }
-  :root[data-theme="light"] {
+  :root[data-theme="github-light"] {
     --bg: #ffffff;
-    --panel: #f3f3f3;
-    --border: #d4d4d4;
-    --fg: #1f1f1f;
+    --panel: #f6f8fa;
+    --border: #d0d7de;
+    --fg: #1f2328;
     --input-bg: #ffffff;
-    --input-border: #c8c8c8;
-    --muted: #666666;
-    --btn-secondary: #e0e0e0;
-    --btn-secondary-hover: #d0d0d0;
-    --status-bg: #e0e0e0;
-    --pass-bg: #e3f5e5;
-    --fail-bg: #fbe5e5;
-    --info-bg: #eef1f5;
-    --gutter-bg: #f3f3f3;
+    --input-border: #d0d7de;
+    --muted: #656d76;
+    --btn-secondary: #eaeef2;
+    --btn-secondary-hover: #dde3e9;
+    --status-bg: #eaeef2;
+    --pass-bg: #dafbe1;
+    --fail-bg: #ffebe9;
+    --info-bg: #ddf4ff;
+    --gutter-bg: #f6f8fa;
+    --linenumber: #8c959f;
+    --cursor: #1f2328;
+    --selection: #b6e3ff;
+    --cm-fg: #1f2328;
+    --cm-keyword: #cf222e;
+    --cm-def: #8250df;
+    --cm-string: #0a3069;
+    --cm-number: #0550ae;
+    --cm-comment: #6e7781;
+    --cm-variable: #953800;
+    --cm-builtin: #0550ae;
+    color-scheme: light;
+  }
+  :root[data-theme="claude-dark"] {
+    --bg: #262624;
+    --panel: #30302e;
+    --border: #3e3e3a;
+    --fg: #e8e6dc;
+    --input-bg: #1f1e1d;
+    --input-border: #3e3e3a;
+    --muted: #a8a49a;
+    --btn-secondary: #3e3e3a;
+    --btn-secondary-hover: #4a4a45;
+    --status-bg: #3e3e3a;
+    --pass-bg: #24352a;
+    --fail-bg: #44221f;
+    --info-bg: #33332f;
+    --gutter-bg: #262624;
+    --linenumber: #77756c;
+    --cursor: #e8e6dc;
+    --selection: #3f4b5b;
+    --cm-fg: #e8e6dc;
+    --cm-keyword: #d97757;
+    --cm-def: #e5c07b;
+    --cm-string: #98c379;
+    --cm-number: #d19a66;
+    --cm-comment: #7f8a76;
+    --cm-variable: #e8e6dc;
+    --cm-builtin: #8ab4c9;
+    color-scheme: dark;
+  }
+  :root[data-theme="claude-light"] {
+    --bg: #faf9f5;
+    --panel: #f0eee6;
+    --border: #ddd9cc;
+    --fg: #29261e;
+    --input-bg: #ffffff;
+    --input-border: #ddd9cc;
+    --muted: #7d786c;
+    --btn-secondary: #e8e4d9;
+    --btn-secondary-hover: #ddd8ca;
+    --status-bg: #e8e4d9;
+    --pass-bg: #e6f0e0;
+    --fail-bg: #f7e3df;
+    --info-bg: #efece2;
+    --gutter-bg: #f0eee6;
+    --linenumber: #a39e90;
+    --cursor: #29261e;
+    --selection: #e8dcc8;
+    --cm-fg: #29261e;
+    --cm-keyword: #c96442;
+    --cm-def: #7a4d2c;
+    --cm-string: #2e7d4f;
+    --cm-number: #b35c2e;
+    --cm-comment: #918b7e;
+    --cm-variable: #3b372c;
+    --cm-builtin: #5b6db3;
+    color-scheme: light;
+  }
+  :root[data-theme="cursor-dark"] {
+    --bg: #181818;
+    --panel: #212121;
+    --border: #2e2e2e;
+    --fg: #e0e0e0;
+    --input-bg: #141414;
+    --input-border: #333333;
+    --muted: #8a8a8a;
+    --btn-secondary: #2c2c2c;
+    --btn-secondary-hover: #383838;
+    --status-bg: #2c2c2c;
+    --pass-bg: #17301d;
+    --fail-bg: #3d1c1c;
+    --info-bg: #24262a;
+    --gutter-bg: #1c1c1c;
+    --linenumber: #6b6b6b;
+    --cursor: #e0e0e0;
+    --selection: #264f78;
+    --cm-fg: #e0e0e0;
+    --cm-keyword: #c792ea;
+    --cm-def: #82aaff;
+    --cm-string: #c3e88d;
+    --cm-number: #f78c6c;
+    --cm-comment: #697098;
+    --cm-variable: #e0e0e0;
+    --cm-builtin: #89ddff;
+    color-scheme: dark;
+  }
+  :root[data-theme="cursor-light"] {
+    --bg: #ffffff;
+    --panel: #f8f8f8;
+    --border: #e5e5e5;
+    --fg: #1e1e1e;
+    --input-bg: #ffffff;
+    --input-border: #d0d0d0;
+    --muted: #6e6e6e;
+    --btn-secondary: #e8e8e8;
+    --btn-secondary-hover: #dcdcdc;
+    --status-bg: #e8e8e8;
+    --pass-bg: #e6f4ea;
+    --fail-bg: #fdecea;
+    --info-bg: #eff2f6;
+    --gutter-bg: #fafafa;
     --linenumber: #999999;
-    --cursor: #333333;
-    --selection: #add6ff;
-    --cm-fg: #1f1f1f;
-    --cm-keyword: #0000ff;
-    --cm-def: #795e26;
-    --cm-string: #a31515;
-    --cm-number: #098658;
-    --cm-comment: #008000;
-    --cm-variable: #001080;
-    --cm-builtin: #267f99;
+    --cursor: #1e1e1e;
+    --selection: #cfe3fa;
+    --cm-fg: #1e1e1e;
+    --cm-keyword: #a626a4;
+    --cm-def: #4078f2;
+    --cm-string: #50a14f;
+    --cm-number: #986801;
+    --cm-comment: #a0a1a7;
+    --cm-variable: #383a42;
+    --cm-builtin: #0184bc;
     color-scheme: light;
   }
   * { box-sizing: border-box; }
@@ -79,6 +194,7 @@
   .btn:disabled { background: #444; color: #888; cursor: not-allowed; }
   .btn.secondary { background: var(--btn-secondary); color: var(--fg); }
   .btn.secondary:hover { background: var(--btn-secondary-hover); }
+  #theme { border: 1px solid var(--border); padding: 3px 6px; font-size: 12px; border-radius: 4px; background: var(--btn-secondary); color: var(--fg); cursor: pointer; flex-shrink: 0; }
   #status { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--status-bg); color: var(--fg); flex-shrink: 0; }
   #status.ok { background: #2e7d32; color: #fff; }
   #status.err { background: #c62828; color: #fff; }
@@ -112,7 +228,14 @@
   <button class="btn" id="run" disabled title="Ctrl+Enter">▶ 运行测试</button>
   <button class="btn secondary" id="copy">复制代码</button>
   <button class="btn secondary" id="reset" title="恢复当前题目的默认模板和用例">重置</button>
-  <button class="btn secondary" id="theme" title="切换深色/浅色主题">☀ 浅色</button>
+  <select id="theme" title="切换主题">
+    <option value="claude-dark">Claude 深色</option>
+    <option value="claude-light">Claude 浅色</option>
+    <option value="github-dark">GitHub 深色</option>
+    <option value="github-light">GitHub 浅色</option>
+    <option value="cursor-dark">Cursor 深色</option>
+    <option value="cursor-light">Cursor 浅色</option>
+  </select>
 </header>
 <div id="editor-wrap"><textarea id="editor"></textarea></div>
 <div id="tests-wrap">
@@ -131,6 +254,8 @@
     code: ["class Solution:", "    def lengthOfLongestSubstring(self, s: str) -> int:", "        # 在这里写代码", "        pass", ""].join("\n"),
     tests: ['["abcabcbb", 3]', '["bbbbb", 1]', '["pwwkew", 3]', '["", 0]', '[" ", 1]', '["abba", 2]', '["dvdf", 3]', '["tmmzuxt", 5]'].join("\n")
   };
+
+  var THEMES = ["claude-dark", "claude-light", "github-dark", "github-light", "cursor-dark", "cursor-light"];
 
   var RUNNER = [
     "import json, time, traceback",
@@ -185,7 +310,7 @@
   var runBtn = document.getElementById("run");
   var copyBtn = document.getElementById("copy");
   var resetBtn = document.getElementById("reset");
-  var themeBtn = document.getElementById("theme");
+  var themeSelect = document.getElementById("theme");
   var testsEl = document.getElementById("tests");
   var outputEl = document.getElementById("output");
 
@@ -210,13 +335,17 @@
 
   function clearOutput() { outputEl.innerHTML = ""; }
 
-  function currentTheme() {
-    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  function normalizeTheme(t) {
+    if (THEMES.indexOf(t) >= 0) return t;
+    if (t === "light") return "github-light";
+    if (t === "dark") return "github-dark";
+    return "github-dark";
   }
 
   function applyTheme(theme) {
+    theme = normalizeTheme(theme);
     document.documentElement.dataset.theme = theme;
-    themeBtn.textContent = theme === "dark" ? "☀ 浅色" : "🌙 深色";
+    themeSelect.value = theme;
     try { localStorage.setItem("lc-playground-theme", theme); } catch (e) {}
   }
 
@@ -308,9 +437,9 @@
   }
 
   async function boot() {
-    applyTheme(currentTheme());
-    themeBtn.addEventListener("click", function () {
-      applyTheme(currentTheme() === "dark" ? "light" : "dark");
+    applyTheme(document.documentElement.dataset.theme);
+    themeSelect.addEventListener("change", function () {
+      applyTheme(themeSelect.value);
     });
 
     cm = CodeMirror.fromTextArea(document.getElementById("editor"), {
